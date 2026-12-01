@@ -1,0 +1,24 @@
+# MaxoPerf performance gate: run the test from the PR, comment the verdict on the PR,
+# and fail the check when a failure criterion is breached.
+name: perf
+on:
+  pull_request:
+    paths:
+      - ".maxoperf/tests/smoke.yml"
+      - ".maxoperf/tests/scripts/**"
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  load-test:
+    if: github.event.pull_request.head.repo.fork != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: MaxoPerf/github-action@v1
+        with:
+          api-key: ${{ secrets.MAXOPERF_API_KEY }}
+          account-id: ${{ vars.MAXOPERF_ACCOUNT_ID }}
+          project-id: ${{ vars.MAXOPERF_PROJECT_ID }}
+          paths: .maxoperf/tests/smoke.yml
+          pr-comment: true
